@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, type FC } from "react";
 import { type UserType, type SegmentType } from "@/lib/types";
+import DOMPurify from "dompurify";
 import "./segment.css";
 import Button from "../button/button";
 import Icon from "../icon/icon";
@@ -29,6 +30,31 @@ const Segment: FC<SegmentProps> = ({
   const [isUpdating, setIsUpdating] = useState(false);
   const updateTimeoutRef = useRef<NodeJS.Timeout>(null);
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.innerHTML = DOMPurify.sanitize(content.content, {
+        ALLOWED_TAGS: [
+          "a",
+          "b",
+          "blockquote",
+          "br",
+          "div",
+          "em",
+          "h1",
+          "h2",
+          "i",
+          "p",
+          "s",
+          "strike",
+          "strong",
+          "u",
+        ],
+        ALLOWED_ATTR: ["href"],
+      });
+    }
+  }, [content.content]);
 
   useEffect(() => {
     const likesOnLoad = () => (content.likedBy ? content.likedBy.length : 0);
@@ -79,7 +105,7 @@ const Segment: FC<SegmentProps> = ({
   return (
     <section className="segment">
       <div className="segment--content">
-        <p className="segment--content-main">{content.content}</p>
+        <p ref={contentRef} className="segment--content-main" />
         {isExpandable && expanded && (
           <div className="segment--content-expanded">
             {author && author.userName ? (

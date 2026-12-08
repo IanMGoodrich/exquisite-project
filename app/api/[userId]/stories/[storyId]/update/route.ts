@@ -72,7 +72,12 @@ export async function POST(
     typeof body.promptText === "string" ? body.promptText.trim() : "";
   const peeked = body.peeked;
   
-  if (!content) {
+  const contentText = content
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .trim();
+
+  if (!contentText) {
     return NextResponse.json(
       { error: "Content is required" },
       { status: 400 },

@@ -1,9 +1,9 @@
 "use client";
 import { useState, useRef, type FC, type MouseEventHandler } from "react";
 import { useRouter } from "next/navigation";
-import Input from "../input/input";
 import Button from "../button/button";
 import CheatPanel from "../cheatPanel/cheatPanel";
+import PellEditor from "../pellEditor/pellEditor";
 import "./segmentForm.css";
 
 type NextUserData = {
@@ -32,13 +32,24 @@ const SegmentForm: FC<SegmentFormProps> = ({
   const [message, setMessage] = useState("");
   const [content, setContent] = useState("");
   const [reveal, setReveal] = useState("");
-  const textareaRef = useRef(null);
   const detailRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [firstPass, setFirstPass] = useState(true);
   const [peeked, setPeeked] = useState(false);
+  const hasContent =
+    content
+      .replace(/<[^>]*>/g, "")
+      .replace(/&nbsp;|&#160;/gi, " ")
+      .trim().length > 0;
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!hasContent) {
+      setError("Segment content is required.");
+      return;
+    }
+
+    setError("");
     setLoading(true);
     try {
       const result = await fetch(`/api/${userId}/stories/${storyId}/update`, {
@@ -83,18 +94,24 @@ const SegmentForm: FC<SegmentFormProps> = ({
     e,
   ) => {
     e.preventDefault();
-    if (textareaRef.current) {
-      const { selectionStart, selectionEnd } = textareaRef.current;
-      const highlightedText = content.substring(selectionStart, selectionEnd);
-      const detailElement = detailRef.current
-        ? (detailRef.current as HTMLDetailsElement)
-        : null;
-      if (highlightedText && highlightedText.trim().length > 0) {
-        setReveal(highlightedText);
-        setFirstPass(false);
-        if (detailElement) {
-          detailElement.removeAttribute("open");
-        }
+    const selection = window.getSelection();
+    const editorContent = document.querySelector(
+      ".segment-form--editor .pell-content",
+    );
+    const isEditorSelection =
+      selection?.rangeCount &&
+      editorContent?.contains(selection.anchorNode) &&
+      editorContent.contains(selection.focusNode);
+    const highlightedText = isEditorSelection ? selection.toString().trim() : "";
+    const detailElement = detailRef.current
+      ? (detailRef.current as HTMLDetailsElement)
+      : null;
+
+    if (highlightedText) {
+      setReveal(highlightedText);
+      setFirstPass(false);
+      if (detailElement) {
+        detailElement.removeAttribute("open");
       }
     }
   };
@@ -119,6 +136,11 @@ const SegmentForm: FC<SegmentFormProps> = ({
             <p className="segment--message">{message}</p>
           </div>
         )}
+        {error && message === "" && (
+          <p id="content-error" className="segment--error" role="alert">
+            {error}
+          </p>
+        )}
         {message === "" && (
           <form className="segment-form--form" onSubmit={handleSubmit}>
             <details className="segment-form--detail" open ref={detailRef}>
@@ -135,19 +157,29 @@ const SegmentForm: FC<SegmentFormProps> = ({
                   </a>{" "}
                 </span>
               )}
-              <Input
+              <PellEditor
                 id="content"
+                className="segment-form--editor"
                 label={
                   firstPass && nextUser && !isLast
                     ? `You're writing for ${nextUser.userName}`
                     : "enter your story segment here."
                 }
-                type="textarea"
                 labelHidden
-                rows={10}
-                ref={textareaRef}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
+                placeholder="Write your story segment..."
+                value=""
+                errorMessage={message === "" ? error : undefined}
+                onChange={(value) => {
+                  setContent(value);
+                  if (
+                    value
+                      .replace(/<[^>]*>/g, "")
+                      .replace(/&nbsp;|&#160;/gi, " ")
+                      .trim()
+                  ) {
+                    setError("");
+                  }
+                }}
                 required
               />
             </details>
@@ -164,7 +196,7 @@ const SegmentForm: FC<SegmentFormProps> = ({
                     classes="create-reveal-button"
                       onClick={handleCreateReveal}
                       el="button"
-                      disabled={content.length === 0}
+                      disabled={!hasContent}
                     >
                       Select and Create Reveal
                     </Button>

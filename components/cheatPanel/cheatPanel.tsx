@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import type { MouseEventHandler } from "react";
-import './cheatPanel.css';
+import "./cheatPanel.css";
 
 export type CheatPanelProps = {
   userId: string;
@@ -89,7 +89,10 @@ const CheatPanel = ({
             </span>
           </summary>
           <div className="cheat-panel--content-wrapper">
-            <p className="cheat-panel--content">{displayContent}</p>
+            <div
+              className="cheat-panel--content"
+              dangerouslySetInnerHTML={{ __html: displayContent }}
+            />
           </div>
         </details>
       )}
