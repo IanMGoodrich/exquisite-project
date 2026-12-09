@@ -26,16 +26,16 @@
  - **Further develop player profiles and social interactions**
    - ~~**Incorporate messaging system**~~
    - ~~**New story email**~~
-   - ~~**Implement new story and your turn styles**~~
+   - ~~**Implement new story and your turn styles**~~:green_check_mark:
  - ~~**Implement new message styles**~~
  - **Refinement of UI/UX**
  - **Implement optional text notifications**
  - **Implement user search**
- - **Incorporate WYSIWYG into segment creation**
+ - ~~**Incorporate WYSIWYG into segment creation**~~
  - ~~**Deploy and enjoy with friends**~~
  - ~~**Update profile page routing to allow other users to view public content**~~
  - ~~**Update Stories to allow for public/private viewing**~~
  - **Revamp theme colors to address accessibility/contrast issues**
  - ~~**Update Story page to allow creator to rename stories after completion**~~
- - **Add ability to remove self/player from stories**
+ - ~~**Add ability to remove self/player from stories**~~
 
